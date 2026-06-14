@@ -1,0 +1,73 @@
+[build-system]
+requires = [
+    "setuptools>=64",
+    "setuptools-scm>=8",
+    "wheel",
+    "Cython",
+    "numpy>=2.0.0",
+    ]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "BoltzTraP2"
+version = "26.3.1"
+description = "band-structure interpolator and transport coefficient calculator"
+readme = "README.md"
+authors = [{ name = "Georg K. H. Madsen", email = "georg.madsen@tuwien.ac.at" }]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE.txt"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: C++",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = [
+    "spglib",
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "ase",
+    "netCDF4",
+    "cython",
+    ]
+keywords = ["electronic band structure", "Onsager", "thermoelectric coefficients"]
+requires-python = ">=3.9"
+
+[project.optional-dependencies]
+optional = [
+    "gpaw",
+    "pyfftw",
+    "pyvtk"
+]
+test = [
+    "pytest"
+]
+
+[project.urls]
+Homepage = "https://www.boltztrap.org"
+Download = "https://gitlab.com/sousaw/BoltzTraP2/repository/archive.tar.gz?ref=v25.11.1"
+
+[project.scripts]
+btp2 = "BoltzTraP2.interface:btp2_main"
+
+[tool.setuptools.packages.find]
+include = ["BoltzTraP2", "BoltzTraP2.sphere"]
+
+[tool.isort]
+profile = "black"
+line_length = 79
+
+[tool.black]
+line_length = 79
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.1",
+]

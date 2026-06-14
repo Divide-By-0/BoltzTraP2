@@ -1,0 +1,14 @@
+# CI/CD for BoltzTraP2
+
+image: python:latest
+
+stages:
+  - pytest
+
+run-pytest:
+  stage: pytest
+  script:
+    - apt update && apt install -y cmake
+    - pip install -e .[test]
+    - tar -xf data.tar.xz
+    - pytest tests/
