@@ -96,4 +96,19 @@ def get_equivalences(atoms, magmom, nkpt):
     """
     radius = compute_radius(atoms, magmom, nkpt)
     bounds = compute_bounds(atoms.get_cell().T, radius)
-    return calc_sphere_quotient_set(atoms, magmom, radius, bounds)
+    equivalences = calc_sphere_quotient_set(atoms, magmom, radius, bounds)
+
+    # REASON: the backend emits the stars in an order that depends on the
+    # spglib version and platform, but fitde3D() requires equivalences[0] to
+    # be the Gamma star and normalizes its roughness penalty by R[1], and
+    # saved coefficients are only meaningful in the order they were fit in.
+    # Sort by |R|^2 (rounded so float jitter cannot reorder degenerate
+    # shells), breaking ties by the lexicographically smallest member.
+    lattvec = atoms.get_cell().T
+
+    def key(star):
+        rep = min(map(tuple, star.tolist()))
+        r = lattvec @ rep
+        return (round(float(r @ r), 8), rep)
+
+    return sorted(equivalences, key=key)

@@ -51,7 +51,12 @@ def _suggest_nbins(data, erange, Tmin=None):
     sturges = np.log2(flat.size) + 1.0
     iqr = np.percentile(flat, 75.0) - np.percentile(flat, 25.0)
     h = 2.0 * iqr / flat.size ** (1.0 / 3.0)
-    fd = (erange[1] - erange[0]) / h
+    # REASON: a (nearly) flat band has IQR = 0 -> h = 0, and the
+    # Freedman-Diaconis term then divides by zero, giving inf and crashing
+    # int(np.ceil(...)) with OverflowError. NumPy's own "auto" criterion drops
+    # the FD term in exactly this degenerate case and falls back to Sturges;
+    # mirror that here instead of propagating the infinity.
+    fd = (erange[1] - erange[0]) / h if h > 0.0 else 0.0
     if Tmin is None:
         return int(np.ceil(max(sturges, fd)))
     # Temperature-based criterion.
